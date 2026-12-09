@@ -1,0 +1,113 @@
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+
+# 1. Windows / Anaconda Matplotlib Font Hatalarını Önleme Ayarları
+if "font.enable_last_resort" in mpl.rcParams:
+  mpl.rcParams["font.enable_last_resort"] = False
+
+mpl.rcParams["font.sans-serif"] = [
+    "Segoe UI",
+    "Arial",
+    "DejaVu Sans",
+    "Calibri",
+]
+mpl.rcParams["font.family"] = "sans-serif"
+
+# 2. Aylar ve 2006 Temsilî Yılı Göreli Depolama Verileri (hm³)
+aylar = [
+    "Ocak",
+    "Şubat",
+    "Mart",
+    "Nisan",
+    "Mayıs",
+    "Haziran",
+    "Temmuz",
+    "Ağustos",
+    "Eylül",
+    "Ekim",
+    "Kasım",
+    "Aralık",
+]
+S_degerleri = [
+    59.08,
+    46.78,
+    294.07,
+    617.26,
+    585.41,
+    489.23,
+    315.24,
+    324.32,
+    333.94,
+    229.08,
+    99.06,
+    0.00,
+]
+
+# 3. Grafik Çizimi
+fig, ax = plt.subplots(figsize=(9.5, 4.4), dpi=300)
+ax.plot(
+    aylar,
+    S_degerleri,
+    marker="o",
+    linewidth=2.5,
+    color="#1f4e78",
+    markersize=7,
+    label="Göreli Depolama Hacmi $S$ ($hm^3$)",
+)
+ax.fill_between(aylar, S_degerleri, color="#1f4e78", alpha=0.12)
+
+for i, val in enumerate(S_degerleri):
+  ax.annotate(
+      f"{val:.2f}",
+      (aylar[i], S_degerleri[i]),
+      textcoords="offset points",
+      xytext=(0, 9),
+      ha="center",
+      fontsize=8.5,
+      fontweight="bold",
+      color="#1e293b",
+  )
+
+ax.set_title(
+    "Salakovac HES - 2006 Temsilî Yılı Aylık Göreli Depolama Değişimi ($S$)",
+    fontsize=12.5,
+    fontweight="bold",
+    color="#1f4e78",
+    pad=14,
+)
+ax.set_ylabel(
+    "Göreli Depolama Hacmi $S$ ($hm^3$)",
+    fontsize=10,
+    fontweight="bold",
+    color="#1e293b",
+)
+ax.set_xlabel(
+    "Aylar (2006 Temsilî Yılı)",
+    fontsize=10,
+    fontweight="bold",
+    color="#1e293b",
+)
+ax.set_ylim(-45, 695)
+ax.grid(True, linestyle="--", alpha=0.5)
+ax.legend(loc="upper right", frameon=True)
+
+plt.figtext(
+    0.5,
+    0.01,
+    (
+        "Veri Kaynağı: Copernicus CEMS GloFAS v5.0 Hydrological Reanalysis"
+        " (2006) | Referans Başlangıç: S_1 = 0 hm³"
+    ),
+    ha="center",
+    fontsize=8.2,
+    style="italic",
+    color="#475569",
+)
+
+plt.tight_layout(rect=[0, 0.04, 1, 1])
+plt.savefig(
+    "Odev4_Salakovac_Goreli_Depolama_Grafigi.png",
+    bbox_inches="tight",
+    dpi=300,
+)
+plt.show()
