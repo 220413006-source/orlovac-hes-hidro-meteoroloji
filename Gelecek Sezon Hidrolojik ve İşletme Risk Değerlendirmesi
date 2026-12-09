@@ -1,0 +1,139 @@
+import textwrap
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+
+if "font.enable_last_resort" in mpl.rcParams:
+  mpl.rcParams["font.enable_last_resort"] = False
+
+mpl.rcParams["font.sans-serif"] = [
+    "Segoe UI",
+    "Arial",
+    "DejaVu Sans",
+    "Calibri",
+]
+mpl.rcParams["font.family"] = "sans-serif"
+
+headers = [
+    "Risk Başlığı",
+    "Risk Düzeyi",
+    "Gerekçe / Dayanak (Kanıta Dayalı Teknik Değerlendirme)",
+]
+
+rows_raw = [
+    [
+        "Su yetersizliği",
+        "Yüksek",
+        (
+            "Ödev 4 su bütçesinde Temmuz ayında en yüksek aylık su açığı (ΔS ="
+            " -173.98 hm³) ve Kasım–Aralık döneminde kümülatif depolamanın"
+            " sıfırlanması (S = 0.00 hm³) kritik su stresi oluşturmaktadır. Ödev"
+            " 5'te 2011 kurak yılında yağışın 956.63 mm'ye düşmesi ve"
+            " sıcaklığın 8.23 °C'ye çıkması, yaz ve sonbahar dönemlerinde su"
+            " yetersizliği riskini yüksek kılmaktadır."
+        ),
+    ],
+    [
+        "Aşırı akım / taşkın",
+        "Orta",
+        (
+            "Ödev 4'te Mart–Nisan kar erimesi döneminde depolamanın hızla"
+            " zirveye (617.26 hm³) tırmanması ve Ödev 5'te 2010 yüksek akım"
+            " yılında (Q = 144.26 m³/s, P = 2084.49 mm) akışın normal yılın"
+            " %64.66 üzerine çıkması taşkın baskısı yaratmaktadır. Salakovac"
+            " Baraj Gölü'nün fiziksel aktif hacminin (68.1 hm³) sınırlı olması"
+            " nedeniyle ilkbahar piklerinde dolu savak tahliyesi riski orta"
+            " düzeydedir."
+        ),
+    ],
+    [
+        "Enerji üretiminde azalma",
+        "Yüksek",
+        (
+            "Ödev 5 bulgularına göre kurak 2011 yılında ortalama teorik güç"
+            " normal yıla (34.81 MW) kıyasla %48.25 azalarak 18.02 MW'a"
+            " gerilemektedir. Ödev 4'te tespit edilen sonbahar sonu düşük"
+            " depolama döneminde rezervuar tamponlama kapasitesinin daralması,"
+            " santralin pik yük saatlerindeki üretim esnekliğini ve net düşü"
+            " verimini doğrudan düşürmektedir."
+        ),
+    ],
+]
+
+wrapped_data = []
+for r in rows_raw:
+  wrapped_gerekce = "\n".join(textwrap.wrap(r[2], width=76))
+  wrapped_data.append([r[0], r[1], wrapped_gerekce])
+
+fig, ax = plt.subplots(figsize=(11.0, 4.8), dpi=300)
+ax.axis("off")
+
+col_widths = [0.20, 0.12, 0.68]
+
+table = ax.table(
+    cellText=wrapped_data,
+    colLabels=headers,
+    colWidths=col_widths,
+    loc="center",
+    cellLoc="center",
+)
+
+table.auto_set_font_size(False)
+table.set_fontsize(9.0)
+
+for (row, col), cell in table.get_celld().items():
+  cell.set_edgecolor("#cbd5e1")
+  cell.set_linewidth(0.9)
+  cell.PAD = 0.04
+
+  if row == 0:
+    cell.set_height(0.14)
+    cell.set_facecolor("#1f4e78")
+    cell.get_text().set_color("white")
+    cell.get_text().set_weight("bold")
+    cell.get_text().set_fontsize(9.8)
+  else:
+    cell.set_height(0.27)
+    cell.set_facecolor("#f8fafc" if row % 2 == 0 else "#ffffff")
+    if col == 0:
+      cell.get_text().set_weight("bold")
+      cell.get_text().set_color("#1e293b")
+      cell.get_text().set_fontsize(9.5)
+    elif col == 1:
+      cell.get_text().set_weight("bold")
+      cell.get_text().set_fontsize(9.5)
+      if cell.get_text().get_text() == "Yüksek":
+        cell.get_text().set_color("#b91c1c")
+        cell.set_facecolor("#fef2f2")
+      else:
+        cell.get_text().set_color("#b45309")
+        cell.set_facecolor("#fffbeb")
+    else:
+      cell.get_text().set_ha("left")
+      cell.get_text().set_position((0.03, 0.5))
+      cell.get_text().set_color("#1e293b")
+      cell.get_text().set_fontsize(8.6)
+
+plt.title(
+    "Salakovac HES - Gelecek Sezon Hidrolojik ve İşletme Risk Değerlendirmesi",
+    fontsize=12.2,
+    fontweight="bold",
+    pad=12,
+    color="#1f4e78",
+)
+
+plt.figtext(
+    0.5,
+    0.01,
+    (
+        "Dayanak: Ödev 4 (2006 Su Bütçesi) & Ödev 5 (1981–2025 GloFAS v5.0 /"
+        " ERA5-Land Analizi) | Mevsimlik Yorum: C3S Olasılıksal Çerçevesi"
+    ),
+    ha="center",
+    fontsize=8.0,
+    style="italic",
+    color="#475569",
+)
+
+plt.tight_layout(rect=[0, 0.04, 1, 1])
+plt.savefig("Odev6_Salakovac_Risk_Tablosu.png", bbox_inches="tight", dpi=300)
+plt.show()
