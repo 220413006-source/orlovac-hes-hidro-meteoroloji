@@ -1,0 +1,77 @@
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+
+if "font.enable_last_resort" in mpl.rcParams:
+  mpl.rcParams["font.enable_last_resort"] = False
+mpl.rcParams["font.sans-serif"] = ["Segoe UI", "Arial", "DejaVu Sans"]
+mpl.rcParams["font.family"] = "sans-serif"
+
+aylar = [
+    "Ocak",
+    "Şubat",
+    "Mart",
+    "Nisan",
+    "Mayıs",
+    "Haziran",
+    "Temmuz",
+    "Ağustos",
+    "Eylül",
+    "Ekim",
+    "Kasım",
+    "Aralık",
+]
+S_degerleri = [
+    59.08,
+    46.78,
+    294.07,
+    617.26,
+    585.41,
+    489.23,
+    315.24,
+    324.32,
+    333.94,
+    229.08,
+    99.06,
+    0.00,
+]
+
+fig, ax = plt.subplots(figsize=(9.5, 4.2), dpi=300)
+ax.plot(
+    aylar,
+    S_degerleri,
+    marker="o",
+    linewidth=2.5,
+    color="#1f4e78",
+    markersize=7,
+    label="Göreli Depolama Hacmi S (hm³)",
+)
+ax.fill_between(aylar, S_degerleri, color="#1f4e78", alpha=0.12)
+
+for i, val in enumerate(S_degerleri):
+  ax.annotate(
+      f"{val:.1f}",
+      (aylar[i], S_degerleri[i]),
+      textcoords="offset points",
+      xytext=(0, 8),
+      ha="center",
+      fontsize=8.5,
+      fontweight="bold",
+      color="#1e293b",
+  )
+
+ax.set_title(
+    "Salakovac HES - 2006 Temsilî Yılı Göreli Depolama Değişimi (S)",
+    fontsize=12,
+    fontweight="bold",
+    color="#1f4e78",
+    pad=12,
+)
+ax.set_ylabel("Göreli Depolama Hacmi S (hm³)", fontsize=10, fontweight="bold")
+ax.set_xlabel("Aylar (2006 Temsilî Yılı)", fontsize=10, fontweight="bold")
+ax.set_ylim(-40, 690)
+ax.grid(True, linestyle="--", alpha=0.5)
+ax.legend(loc="upper right")
+
+plt.tight_layout()
+plt.savefig("Odev4_Salakovac_Goreli_Depolama.png", dpi=300)
+plt.show()
