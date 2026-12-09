@@ -1,0 +1,216 @@
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+import numpy as np
+
+if "font.enable_last_resort" in mpl.rcParams:
+  mpl.rcParams["font.enable_last_resort"] = False
+
+mpl.rcParams["font.sans-serif"] = [
+    "Segoe UI",
+    "Arial",
+    "DejaVu Sans",
+    "Calibri",
+]
+mpl.rcParams["font.family"] = "sans-serif"
+mpl.rcParams["mathtext.fontset"] = "cm"
+
+# --- 1. KARŞILAŞTIRMA TABLOSU PNG ---
+headers = [
+    "Hidrolojik Durum",
+    "Yıl",
+    r"Yıllık Ort. $Q$ ($m^3/s$)",
+    "ERA5-Land Yıllık\nYağış (mm)",
+    "Teorik $P$ (MW)",
+]
+
+data = [
+    ["Düşük akım", "2011", "45.34", "956.63", "18.02"],
+    ["Normal (Medyan)", "2006", "87.61", "1347.72", "34.81"],
+    ["Yüksek akım", "2010", "144.26", "2084.49", "57.32"],
+]
+
+fig, ax = plt.subplots(figsize=(9.5, 3.0), dpi=300)
+ax.axis("off")
+col_widths = [0.22, 0.14, 0.22, 0.22, 0.20]
+
+table = ax.table(
+    cellText=data,
+    colLabels=headers,
+    colWidths=col_widths,
+    loc="center",
+    cellLoc="center",
+)
+table.auto_set_font_size(False)
+table.set_fontsize(9.8)
+table.scale(1.0, 2.2)
+
+for (row, col), cell in table.get_celld().items():
+  cell.set_edgecolor("#d1d5db")
+  cell.set_linewidth(0.9)
+  if row == 0:
+    cell.set_facecolor("#1f4e78")
+    cell.get_text().set_color("white")
+    cell.get_text().set_weight("bold")
+  else:
+    cell.set_facecolor("#f8fafc" if row % 2 == 0 else "#ffffff")
+    if col in (0, 1):
+      cell.get_text().set_weight("bold")
+    cell.get_text().set_color("#1e293b")
+
+plt.title(
+    "Salakovac HES - Düşük, Normal ve Yüksek Akım Yılları Karşılaştırma Tablosu",
+    fontsize=12,
+    fontweight="bold",
+    pad=14,
+    color="#1f4e78",
+)
+plt.figtext(
+    0.5,
+    0.02,
+    (
+        "Veri Kaynağı: CEMS GloFAS v5.0 (Günlük Akım, 1981–2025) & ECMWF"
+        " ERA5-Land (Aylık Yağış) | Sabitler: H = 45.0 m, η = 0.90"
+    ),
+    ha="center",
+    fontsize=8.0,
+    style="italic",
+    color="#475569",
+)
+plt.tight_layout(rect=[0, 0.06, 1, 1])
+plt.savefig(
+    "Odev5_Salakovac_Karsilastirma_Tablosu.png", bbox_inches="tight", dpi=300
+)
+plt.close()
+
+# --- 2. KARŞILAŞTIRMA GRAFİĞİ PNG ---
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.3), dpi=300)
+
+durumlar = ["Düşük Akım\n(2011)", "Normal\n(2006)", "Yüksek Akım\n(2010)"]
+yagislar = [956.63, 1347.72, 2084.49]
+debiler = [45.34, 87.61, 144.26]
+gucler = [18.02, 34.81, 57.32]
+colors_bar = ["#d9534f", "#2b6cb0", "#2f855a"]
+
+bars1 = ax1.bar(
+    durumlar,
+    yagislar,
+    color=colors_bar,
+    width=0.52,
+    edgecolor="#1e293b",
+    linewidth=0.7,
+)
+ax1.set_title(
+    "ERA5-Land Yıllık Toplam Yağış (mm)",
+    fontsize=11,
+    fontweight="bold",
+    color="#1f4e78",
+    pad=10,
+)
+ax1.set_ylabel(
+    "Yağış (mm/yıl)", fontsize=9.5, fontweight="bold", color="#1e293b"
+)
+ax1.set_ylim(0, 2400)
+ax1.grid(axis="y", linestyle="--", alpha=0.5)
+for bar in bars1:
+  h = bar.get_height()
+  ax1.annotate(
+      f"{h:.2f} mm",
+      (bar.get_x() + bar.get_width() / 2, h),
+      xytext=(0, 5),
+      textcoords="offset points",
+      ha="center",
+      fontsize=8.8,
+      fontweight="bold",
+      color="#1e293b",
+  )
+
+x = np.arange(len(durumlar))
+w = 0.35
+bars_q = ax2.bar(
+    x - w / 2,
+    debiler,
+    width=w,
+    label=r"Ort. Debi $\overline{Q}$ ($m^3/s$)",
+    color="#3182ce",
+    edgecolor="#1e293b",
+    linewidth=0.7,
+)
+bars_p = ax2.bar(
+    x + w / 2,
+    gucler,
+    width=w,
+    label="Teorik Güç $P$ (MW)",
+    color="#ed8936",
+    edgecolor="#1e293b",
+    linewidth=0.7,
+)
+
+ax2.set_title(
+    "GloFAS Ortalama Debi ve Teorik Güç",
+    fontsize=11,
+    fontweight="bold",
+    color="#1f4e78",
+    pad=10,
+)
+ax2.set_xticks(x)
+ax2.set_xticklabels(durumlar)
+ax2.set_ylabel(
+    "Değer ($m^3/s$ ve MW)", fontsize=9.5, fontweight="bold", color="#1e293b"
+)
+ax2.set_ylim(0, 170)
+ax2.grid(axis="y", linestyle="--", alpha=0.5)
+ax2.legend(loc="upper left", fontsize=8.8, frameon=True)
+
+for bar in bars_q:
+  h = bar.get_height()
+  ax2.annotate(
+      f"{h:.2f}",
+      (bar.get_x() + bar.get_width() / 2, h),
+      xytext=(0, 4),
+      textcoords="offset points",
+      ha="center",
+      fontsize=8.5,
+      fontweight="bold",
+      color="#1e293b",
+  )
+
+for bar in bars_p:
+  h = bar.get_height()
+  ax2.annotate(
+      f"{h:.2f}",
+      (bar.get_x() + bar.get_width() / 2, h),
+      xytext=(0, 4),
+      textcoords="offset points",
+      ha="center",
+      fontsize=8.5,
+      fontweight="bold",
+      color="#9c4221",
+  )
+
+plt.suptitle(
+    (
+        "Salakovac HES - Temsilî Hidrolojik Yıllarda Yağış, Debi ve Teorik Güç"
+        " Karşılaştırması"
+    ),
+    fontsize=12.2,
+    fontweight="bold",
+    color="#1f4e78",
+    y=1.01,
+)
+plt.figtext(
+    0.5,
+    -0.02,
+    (
+        "Veri Kaynağı: Copernicus CEMS GloFAS v5.0 & ECMWF ERA5-Land"
+        " (1981–2025) | Sabit Kabuller: H = 45.0 m, η = 0.90"
+    ),
+    ha="center",
+    fontsize=8.0,
+    style="italic",
+    color="#475569",
+)
+plt.tight_layout()
+plt.savefig(
+    "Odev5_Salakovac_Karsilastirma_Grafigi.png", bbox_inches="tight", dpi=300
+)
+plt.close()
